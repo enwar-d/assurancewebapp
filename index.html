@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Assurance">
+<meta name="theme-color" content="#0a3fa8">
+<title>Assurance Wireless</title>
+<link rel="apple-touch-icon" href="https://yt3.googleusercontent.com/ytc/AIdro_mZ6TjtrvutdPqWiZs7c5pkCbUpfG9s0VDf0UUqCjX99w0=s900-c-k-c0x00ffffff-no-rj">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --sb:env(safe-area-inset-bottom,0px);
+  --st:env(safe-area-inset-top,0px);
+}
+html,body{
+  width:100%;height:100%;
+  font-family:-apple-system,sans-serif;
+  background:#0a3fa8;
+  overflow:hidden;
+}
+
+/* INSTALL SCREEN */
+#install{
+  position:fixed;inset:0;
+  background:linear-gradient(160deg,#0a3fa8 0%,#0828c7 100%);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:40px 32px calc(40px + var(--sb));
+  text-align:center;
+  gap:0;
+}
+
+.logo{
+  width:100px;height:100px;
+  border-radius:22px;
+  overflow:hidden;
+  margin-bottom:28px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.35);
+}
+.logo img{width:100%;height:100%;object-fit:cover}
+
+h1{
+  color:#fff;
+  font-size:24px;
+  font-weight:700;
+  letter-spacing:-0.03em;
+  margin-bottom:8px;
+}
+.sub{
+  color:rgba(255,255,255,0.6);
+  font-size:15px;
+  line-height:1.5;
+  margin-bottom:48px;
+  max-width:260px;
+}
+
+/* STEPS */
+.steps{
+  width:100%;
+  max-width:320px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  margin-bottom:40px;
+}
+.step{
+  background:rgba(255,255,255,0.1);
+  border:0.5px solid rgba(255,255,255,0.2);
+  border-radius:16px;
+  padding:14px 16px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  text-align:left;
+}
+.step-num{
+  width:28px;height:28px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.15);
+  color:#fff;
+  font-size:13px;
+  font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.step-text{color:#fff;font-size:14px;line-height:1.4}
+.step-text b{font-weight:600}
+.step-icon{
+  margin-left:auto;flex-shrink:0;
+  opacity:0.7;
+}
+
+/* share icon inline svg */
+.share-svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.already{
+  color:rgba(255,255,255,0.4);
+  font-size:13px;
+  text-decoration:underline;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* REDIRECT / IFRAME */
+#app{
+  display:none;
+  position:fixed;inset:0;
+}
+iframe{
+  width:100%;height:100%;
+  border:none;
+}
+</style>
+</head>
+<body>
+
+<div id="install">
+  <div class="logo">
+    <img src="https://yt3.googleusercontent.com/ytc/AIdro_mZ6TjtrvutdPqWiZs7c5pkCbUpfG9s0VDf0UUqCjX99w0=s900-c-k-c0x00ffffff-no-rj" alt="Assurance Wireless">
+  </div>
+
+  <h1>Assurance Wireless</h1>
+  <p class="sub">Add this to your home screen for a full app experience.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Tap the <b>Share</b> button at the bottom of Safari</div>
+      <div class="step-icon">
+        <svg class="share-svg" viewBox="0 0 24 24">
+          <path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 1 1 0-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 1 0 0-2.684 3 3 0 0 0 0 2.684zm0 9.316a3 3 0 1 0 0 2.684 3 3 0 0 0 0-2.684z"/>
+        </svg>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Scroll down and tap <b>"Add to Home Screen"</b></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Tap <b>Add</b> — then open the app from your home screen</div>
+    </div>
+  </div>
+
+  <span class="already" id="skipBtn">Already added → Open anyway</span>
+</div>
+
+<div id="app">
+  <iframe id="fr" src="about:blank" sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-top-navigation allow-top-navigation-by-user-activation"></iframe>
+</div>
+
+<script>
+const TARGET = 'https://myaccount.assurancewireless.com/login/start';
+
+function isStandalone(){
+  return window.navigator.standalone === true;
+}
+
+function launch(){
+  document.getElementById('install').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  var fr = document.getElementById('fr');
+  fr.src = TARGET;
+  // if iframe blocked, redirect whole page
+  fr.addEventListener('load', function(){
+    try{
+      var loc = fr.contentWindow.location.href;
+      if(!loc || loc === 'about:blank') window.location.href = TARGET;
+    }catch(e){ window.location.href = TARGET; }
+  });
+  setTimeout(function(){
+    try{
+      var loc = fr.contentWindow.location.href;
+      if(!loc || loc === 'about:blank') window.location.href = TARGET;
+    }catch(e){ window.location.href = TARGET; }
+  }, 3000);
+}
+
+// If already running as installed PWA, skip install screen
+if(isStandalone()){
+  launch();
+} else {
+  // Skip button for testing
+  document.getElementById('skipBtn').addEventListener('click', launch);
+}
+</script>
+</body>
+</html>
